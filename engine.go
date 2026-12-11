@@ -91,6 +91,10 @@ const (
 	reliableDataChannelName = "_reliable"
 	lossyDataChannelName    = "_lossy"
 
+	// Byte streams send while the reliable channel buffers less than this.
+	// At 0 every chunk waits for the previous one to drain.
+	reliableBufferedAmountLowThreshold = 1 << 20
+
 	maxReconnectCount        = 10
 	initialReconnectInterval = 300 * time.Millisecond
 	maxReconnectInterval     = 60 * time.Second
@@ -545,6 +549,7 @@ func (e *RTCEngine) createPublisherPCLocked(configuration webrtc.Configuration) 
 		e.dclock.Unlock()
 		return err
 	}
+	e.reliableDC.SetBufferedAmountLowThreshold(reliableBufferedAmountLowThreshold)
 	e.reliableDC.OnMessage(e.handleDataPacket)
 	e.dclock.Unlock()
 
